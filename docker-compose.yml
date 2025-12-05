@@ -1,0 +1,41 @@
+services:
+#  api-estoque:
+#    image: api-estoque:latest
+#    ports:
+#     - '8080'
+  api-pagamento:
+    image: api-pagamento:latest
+    ports:
+     - '5050'
+  api-carrinho:
+    image: api-carrinho:latest
+    ports:
+      - '8080'
+  api-autenticacao:
+    image: api-autenticacao:latest
+    environment:
+      - CONNECTIONSTRINGS__DEFAULTCONNECTION=${CONNECTIONSTRINGS__DEFAULTCONNECTION}
+      - ConnectionStrings__DefaultConnection=${CONNECTIONSTRINGS__DEFAULTCONNECTION}
+      - JwtSettings__SecretKey=${JWTSETTINGS__SECRETKEY}
+      - JWTSETTINGS__SECRETKEY=${JWTSETTINGS__SECRETKEY}
+      - JwtSettings__ExpirationMinutes=${JWTSETTINGS__EXPIRATIONMINUTES}
+      - JwtSettings__Issuer=${JWTSETTINGS__ISSUER}
+      - JwtSettings__Audience=${JWTSETTINGS__AUDIENCE}
+    ports:
+      - '80'
+  api-vitrine:
+    image: api-vitrine:latest
+    ports:
+      - '8080'
+  reverse-proxy:
+    image: nginx:latest
+    ports:
+      - "5003:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+#      - api-estoque
+      - api-pagamento
+      - api-carrinho
+      - api-autenticacao
+      - api-vitrine
